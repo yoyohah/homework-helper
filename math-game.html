@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#FF6B6B">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <title>数学小达人</title>
+  <style>
+    :root {
+      --primary: #FF6B6B;
+      --primary-dark: #EE5A5A;
+      --secondary: #4ECDC4;
+      --accent: #FFE66D;
+      --success: #6BCB77;
+      --error: #FF6B6B;
+      --background: #F0F4FF;
+      --text-primary: #2D3436;
+      --text-secondary: #636E72;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', 'PingFang SC', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .header {
+      padding: 20px;
+      text-align: center;
+      color: white;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 900;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    /* Container */
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 16px 40px;
+    }
+
+    /* Game Card */
+    .game-card {
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    }
+
+    /* Progress Bar */
+    .progress-section {
+      margin-bottom: 20px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .progress-bar {
+      height: 12px;
+      background: #E8ECF0;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--secondary), #45B7D1);
+      border-radius: 6px;
+      transition: width 0.4s ease;
+    }
+
+    /* Timer */
+    .timer-section {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      background: rgba(78, 205, 196, 0.15);
+      border-radius: 20px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+
+    .timer-icon {
+      font-size: 20px;
+    }
+
+    /* Question */
+    .question-section {
+      text-align: center;
+      padding: 30px 20px;
+      background: linear-gradient(135deg, #F8F9FA 0%, #E9ECEF 100%);
+      border-radius: 20px;
+      margin-bottom: 24px;
+    }
+
+    .question-number {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .question-formula {
+      font-size: 48px;
+      font-weight: 900;
+      color: var(--text-primary);
+      letter-spacing: 4px;
+    }
+
+    .question-formula .operator {
+      color: var(--primary);
+      margin: 0 12px;
+    }
+
+    /* Answer Input */
+    .answer-section {
+      margin-bottom: 24px;
+    }
+
+    .answer-input {
+      width: 100%;
+      padding: 20px;
+      font-size: 36px;
+      font-weight: 800;
+      text-align: center;
+      border: 3px solid #E8ECF0;
+      border-radius: 16px;
+      outline: none;
+      transition: all 0.2s ease;
+      color: var(--text-primary);
+      font-family: inherit;
+    }
+
+    .answer-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.15);
+    }
+
+    .answer-input.correct {
+      border-color: var(--success);
+      background: rgba(107, 203, 119, 0.1);
+      animation: pulse-success 0.5s ease;
+    }
+
+    .answer-input.wrong {
+      border-color: var(--error);
+      background: rgba(255, 107, 107, 0.1);
+      animation: shake 0.5s ease;
+    }
+
+    @keyframes pulse-success {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    /* Keypad */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .key {
+      padding: 20px;
+      font-size: 28px;
+      font-weight: 800;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .key:active {
+      transform: scale(0.95);
+    }
+
+    .key-number {
+      background: #F1F3F5;
+      color: var(--text-primary);
+    }
+
+    .key-number:hover {
+      background: #E9ECEF;
+    }
+
+    .key-number:active {
+      background: #DEE2E6;
+    }
+
+    .key-delete {
+      background: #FFF3BF;
+      color: #F59F00;
+    }
+
+    .key-delete:hover {
+      background: #FFE066;
+    }
+
+    .key-submit {
+      background: var(--primary);
+      color: white;
+    }
+
+    .key-submit:hover {
+      background: var(--primary-dark);
+    }
+
+    .key:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Start Screen */
+    .start-screen {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .start-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+    }
+
+    .start-title {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .start-desc {
+      font-size: 16px;
+      color: var(--text-secondary);
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+
+    .start-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 48px;
+      font-size: 20px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary) 0%, #FF8E8E 100%);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 30px rgba(255, 107, 107, 0.4);
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .start-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(255, 107, 107, 0.5);
+    }
+
+    .start-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Mode Selection */
+    .mode-section {
+      margin-top: 30px;
+      padding-top: 30px;
+      border-top: 2px dashed #E8ECF0;
+    }
+
+    .mode-title {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .mode-btn {
+      padding: 12px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 2px solid #E8ECF0;
+      border-radius: 12px;
+      background: white;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .mode-btn.active {
+      border-color: var(--primary);
+      background: rgba(255, 107, 107, 0.1);
+      color: var(--primary);
+    }
+
+    /* Result Screen */
+    .result-screen {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .result-icon {
+      font-size: 100px;
+      margin-bottom: 16px;
+      animation: bounce 1s ease infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .result-score {
+      font-size: 72px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--primary) 0%, #FF8E8E 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .result-grade {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+    }
+
+    .result-message {
+      font-size: 18px;
+      color: var(--text-secondary);
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .stat-item {
+      padding: 16px 12px;
+      background: #F8F9FA;
+      border-radius: 12px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .stat-value.correct { color: var(--success); }
+    .stat-value.wrong { color: var(--error); }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .result-btn {
+      flex: 1;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .result-btn:active {
+      transform: scale(0.97);
+    }
+
+    .result-btn.primary {
+      background: linear-gradient(135deg, var(--primary) 0%, #FF8E8E 100%);
+      color: white;
+    }
+
+    .result-btn.secondary {
+      background: #F1F3F5;
+      color: var(--text-primary);
+    }
+
+    /* Feedback */
+    .feedback {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      padding: 24px 48px;
+      border-radius: 20px;
+      font-size: 32px;
+      font-weight: 900;
+      color: white;
+      z-index: 100;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .feedback.show {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+
+    .feedback.correct {
+      background: var(--success);
+      box-shadow: 0 10px 40px rgba(107, 203, 119, 0.5);
+    }
+
+    .feedback.wrong {
+      background: var(--error);
+      box-shadow: 0 10px 40px rgba(255, 107, 107, 0.5);
+    }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 200;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      top: -20px;
+      animation: confetti-fall 3s ease-out forwards;
+    }
+
+    @keyframes confetti-fall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    /* Floating Numbers */
+    .float-num {
+      position: fixed;
+      font-size: 24px;
+      font-weight: 900;
+      pointer-events: none;
+      z-index: 150;
+      animation: float-up 1s ease-out forwards;
+    }
+
+    .float-num.correct { color: var(--success); }
+    .float-num.wrong { color: var(--error); }
+
+    @keyframes float-up {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-60px) scale(1.2);
+      }
+    }
+
+    /* Stars */
+    .stars-container {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .star {
+      font-size: 36px;
+      opacity: 0.2;
+      transition: all 0.3s ease;
+    }
+
+    .star.active {
+      opacity: 1;
+      animation: star-pop 0.5s ease;
+    }
+
+    @keyframes star-pop {
+      0% { transform: scale(0); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+
+    /* Responsive */
+    @media (min-width: 768px) {
+      .header h1 { font-size: 36px; }
+      .question-formula { font-size: 64px; }
+      .answer-input { font-size: 48px; }
+      .key { padding: 24px; font-size: 32px; }
+    }
+
+    /* Hidden */
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <h1>🧮 数学小达人</h1>
+  </header>
+
+  <div class="container">
+    <!-- Start Screen -->
+    <div class="game-card" id="start-screen">
+      <div class="start-screen">
+        <div class="start-icon">🎯</div>
+        <h2 class="start-title">100以内口算挑战</h2>
+        <p class="start-desc">
+          每局20道加减法题目<br>
+          看看你能答对多少题？
+        </p>
+        <button class="start-btn" onclick="startGame()">
+          <span>开始挑战</span>
+          <span>🚀</span>
+        </button>
+
+        <div class="mode-section">
+          <div class="mode-title">选择练习模式</div>
+          <div class="mode-grid">
+            <button class="mode-btn active" id="mode-add" onclick="setMode('add')">➕ 加法</button>
+            <button class="mode-btn" id="mode-sub" onclick="setMode('sub')">➖ 减法</button>
+            <button class="mode-btn" id="mode-mix" onclick="setMode('mix')">🔀 混合</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div class="game-card hidden" id="game-screen">
+      <div class="progress-section">
+        <div class="progress-info">
+          <span id="current-q">第 1 题</span>
+          <span id="score-display">得分: 0</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill" style="width: 5%"></div>
+        </div>
+      </div>
+
+      <div class="timer-section">
+        <div class="timer">
+          <span class="timer-icon">⏱️</span>
+          <span id="timer-display">00:00</span>
+        </div>
+      </div>
+
+      <div class="question-section">
+        <div class="question-number" id="question-num">第 1 / 20 题</div>
+        <div class="question-formula" id="question-formula">
+          <span id="num1">12</span>
+          <span class="operator" id="operator">+</span>
+          <span id="num2">8</span>
+          <span>=</span>
+          <span id="answer-display">?</span>
+        </div>
+      </div>
+
+      <div class="answer-section">
+        <input type="text" class="answer-input" id="answer-input" readonly placeholder="点击下方按键输入答案">
+      </div>
+
+      <div class="keypad">
+        <button class="key key-number" onclick="inputNumber('1')">1</button>
+        <button class="key key-number" onclick="inputNumber('2')">2</button>
+        <button class="key key-number" onclick="inputNumber('3')">3</button>
+        <button class="key key-number" onclick="inputNumber('4')">4</button>
+        <button class="key key-number" onclick="inputNumber('5')">5</button>
+        <button class="key key-number" onclick="inputNumber('6')">6</button>
+        <button class="key key-number" onclick="inputNumber('7')">7</button>
+        <button class="key key-number" onclick="inputNumber('8')">8</button>
+        <button class="key key-number" onclick="inputNumber('9')">9</button>
+        <button class="key key-delete" onclick="deleteNumber()">⌫</button>
+        <button class="key key-number" onclick="inputNumber('0')">0</button>
+        <button class="key key-submit" id="submit-btn" onclick="submitAnswer()">确定</button>
+      </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div class="game-card hidden" id="result-screen">
+      <div class="result-screen">
+        <div class="stars-container" id="stars-container">
+          <span class="star">⭐</span>
+          <span class="star">⭐</span>
+          <span class="star">⭐</span>
+        </div>
+        <div class="result-icon" id="result-icon">🏆</div>
+        <div class="result-score" id="result-score">100</div>
+        <div class="result-grade" id="result-grade">满分！太厉害了！</div>
+        <div class="result-message" id="result-message">
+          你是数学小天才！继续保持！
+        </div>
+        <div class="result-stats">
+          <div class="stat-item">
+            <div class="stat-value correct" id="stat-correct">20</div>
+            <div class="stat-label">答对</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value wrong" id="stat-wrong">0</div>
+            <div class="stat-label">答错</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="stat-time">01:30</div>
+            <div class="stat-label">用时</div>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button class="result-btn secondary" onclick="showStartScreen()">返回主页</button>
+          <button class="result-btn primary" onclick="startGame()">再来一局</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback -->
+  <div class="feedback" id="feedback"></div>
+
+  <!-- Confetti Container -->
+  <div class="confetti" id="confetti"></div>
+
+  <script>
+    // 游戏配置
+    const TOTAL_QUESTIONS = 20;
+    const ENCOURAGEMENTS = {
+      perfect: [
+        { text: '满分！太厉害了！🎉', icon: '🏆' },
+        { text: '全对！你是数学天才！⭐', icon: '🌟' },
+        { text: '完美无缺！超级棒！💯', icon: '💯' }
+      ],
+      excellent: [
+        { text: '非常棒！继续加油！💪', icon: '👏' },
+        { text: '表现优秀！🎈', icon: '🎈' },
+        { text: '做得很好！👍', icon: '👍' }
+      ],
+      good: [
+        { text: '不错哦！再接再厉！🌈', icon: '🌈' },
+        { text: '有进步！💫', icon: '💫' },
+        { text: '保持这个势头！🚀', icon: '🚀' }
+      ],
+      tryAgain: [
+        { text: '多练习会更好！📚', icon: '📚' },
+        { text: '加油！你行的！💪', icon: '💪' },
+        { text: '下次一定能做得更好！✨', icon: '✨' }
+      ]
+    };
+
+    // 游戏状态
+    let gameMode = 'add'; // add, sub, mix
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let userAnswer = '';
+    let timerSeconds = 0;
+    let timerInterval = null;
+    let gameStarted = false;
+
+    // 初始化
+    function init() {
+      document.getElementById('answer-input').value = '';
+    }
+
+    // 设置模式
+    function setMode(mode) {
+      gameMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`mode-${mode}`).classList.add('active');
+    }
+
+    // 生成题目
+    function generateQuestions() {
+      questions = [];
+      for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+        let num1, num2, operator, answer;
+
+        if (gameMode === 'add') {
+          num1 = Math.floor(Math.random() * 50) + 1;
+          num2 = Math.floor(Math.random() * (100 - num1)) + 1;
+          operator = '+';
+          answer = num1 + num2;
+        } else if (gameMode === 'sub') {
+          num1 = Math.floor(Math.random() * 50) + 50;
+          num2 = Math.floor(Math.random() * num1) + 1;
+          operator = '-';
+          answer = num1 - num2;
+        } else {
+          // 混合模式
+          if (Math.random() < 0.5) {
+            num1 = Math.floor(Math.random() * 50) + 1;
+            num2 = Math.floor(Math.random() * (100 - num1)) + 1;
+            operator = '+';
+            answer = num1 + num2;
+          } else {
+            num1 = Math.floor(Math.random() * 50) + 50;
+            num2 = Math.floor(Math.random() * num1) + 1;
+            operator = '-';
+            answer = num1 - num2;
+          }
+        }
+
+        questions.push({ num1, num2, operator, answer, userAnswer: null, correct: null });
+      }
+    }
+
+    // 开始游戏
+    function startGame() {
+      currentIndex = 0;
+      score = 0;
+      correctCount = 0;
+      wrongCount = 0;
+      userAnswer = '';
+      timerSeconds = 0;
+      gameStarted = true;
+
+      generateQuestions();
+      showGameScreen();
+      startTimer();
+      showQuestion();
+    }
+
+    // 显示题目
+    function showQuestion() {
+      const q = questions[currentIndex];
+      document.getElementById('num1').textContent = q.num1;
+      document.getElementById('operator').textContent = q.operator;
+      document.getElementById('num2').textContent = q.num2;
+      document.getElementById('answer-display').textContent = '?';
+      document.getElementById('current-q').textContent = `第 ${currentIndex + 1} 题`;
+      document.getElementById('question-num').textContent = `第 ${currentIndex + 1} / ${TOTAL_QUESTIONS} 题`;
+      document.getElementById('score-display').textContent = `得分: ${score}`;
+      document.getElementById('progress-fill').style.width = `${((currentIndex + 1) / TOTAL_QUESTIONS) * 100}%`;
+      
+      userAnswer = '';
+      document.getElementById('answer-input').value = '';
+      document.getElementById('answer-input').className = 'answer-input';
+    }
+
+    // 输入数字
+    function inputNumber(num) {
+      if (userAnswer.length < 3) {
+        userAnswer += num;
+        document.getElementById('answer-input').value = userAnswer;
+        document.getElementById('answer-display').textContent = userAnswer;
+      }
+    }
+
+    // 删除数字
+    function deleteNumber() {
+      userAnswer = userAnswer.slice(0, -1);
+      document.getElementById('answer-input').value = userAnswer;
+      document.getElementById('answer-display').textContent = userAnswer || '?';
+    }
+
+    // 提交答案
+    function submitAnswer() {
+      if (!userAnswer || gameStarted === false) return;
+
+      const q = questions[currentIndex];
+      const answer = parseInt(userAnswer);
+      q.userAnswer = answer;
+      
+      const inputEl = document.getElementById('answer-input');
+      
+      if (answer === q.answer) {
+        // 正确
+        q.correct = true;
+        correctCount++;
+        score += 10;
+        
+        inputEl.classList.add('correct');
+        showFeedback('correct', '✓');
+        showFloatingText('+10', 'correct');
+        
+        setTimeout(() => {
+          inputEl.classList.remove('correct');
+          nextQuestion();
+        }, 600);
+      } else {
+        // 错误
+        q.correct = false;
+        wrongCount++;
+        
+        inputEl.classList.add('wrong');
+        showFeedback('wrong', '✗');
+        showFloatingText('×', 'wrong');
+        
+        setTimeout(() => {
+          inputEl.classList.remove('wrong');
+          // 显示正确答案
+          document.getElementById('answer-display').textContent = q.answer;
+          inputEl.value = '';
+          
+          setTimeout(nextQuestion, 1000);
+        }, 800);
+      }
+    }
+
+    // 下一题
+    function nextQuestion() {
+      currentIndex++;
+      
+      if (currentIndex >= TOTAL_QUESTIONS) {
+        endGame();
+      } else {
+        showQuestion();
+      }
+    }
+
+    // 结束游戏
+    function endGame() {
+      stopTimer();
+      gameStarted = false;
+      showResultScreen();
+    }
+
+    // 显示反馈
+    function showFeedback(type, text) {
+      const feedback = document.getElementById('feedback');
+      feedback.textContent = text;
+      feedback.className = `feedback ${type} show`;
+      
+      setTimeout(() => {
+        feedback.classList.remove('show');
+      }, 500);
+    }
+
+    // 显示浮动文字
+    function showFloatingText(text, type) {
+      const formula = document.getElementById('question-formula');
+      const rect = formula.getBoundingClientRect();
+      
+      const floatNum = document.createElement('div');
+      floatNum.className = `float-num ${type}`;
+      floatNum.textContent = text;
+      floatNum.style.left = (rect.left + rect.width / 2 - 20) + 'px';
+      floatNum.style.top = rect.bottom + 'px';
+      
+      document.body.appendChild(floatNum);
+      setTimeout(() => floatNum.remove(), 1000);
+    }
+
+    // 显示结果屏幕
+    function showResultScreen() {
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+      
+      // 计算分数
+      const finalScore = correctCount * 10;
+      const percentage = (correctCount / TOTAL_QUESTIONS) * 100;
+      
+      // 确定评价
+      let level, encouragements, icon, stars;
+      if (percentage === 100) {
+        level = '满分';
+        encouragements = ENCOURAGEMENTS.perfect;
+        icon = '🏆';
+        stars = 3;
+      } else if (percentage >= 80) {
+        level = '优秀';
+        encouragements = ENCOURAGEMENTS.excellent;
+        icon = '🌟';
+        stars = 2;
+      } else if (percentage >= 60) {
+        level = '良好';
+        encouragements = ENCOURAGEMENTS.good;
+        icon = '💪';
+        stars = 1;
+      } else {
+        level = '加油';
+        encouragements = ENCOURAGEMENTS.tryAgain;
+        icon = '📚';
+        stars = 0;
+      }
+
+      const enc = encouragements[Math.floor(Math.random() * encouragements.length)];
+      
+      // 更新UI
+      document.getElementById('result-icon').textContent = icon;
+      document.getElementById('result-score').textContent = finalScore;
+      document.getElementById('result-grade').textContent = enc.text;
+      document.getElementById('result-message').textContent = `你答对了 ${correctCount} 题，答错了 ${wrongCount} 题`;
+      document.getElementById('stat-correct').textContent = correctCount;
+      document.getElementById('stat-wrong').textContent = wrongCount;
+      document.getElementById('stat-time').textContent = formatTime(timerSeconds);
+      
+      // 更新星星
+      const starsContainer = document.getElementById('stars-container');
+      const starEls = starsContainer.querySelectorAll('.star');
+      starEls.forEach((star, i) => {
+        star.classList.remove('active');
+        if (i < stars) {
+          setTimeout(() => star.classList.add('active'), i * 200);
+        }
+      });
+      
+      // 彩带效果
+      if (stars >= 2) {
+        showConfetti();
+      }
+    }
+
+    // 显示开始屏幕
+    function showStartScreen() {
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    }
+
+    // 显示游戏屏幕
+    function showGameScreen() {
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+    }
+
+    // 计时器
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // 彩带效果
+    function showConfetti() {
+      const container = document.getElementById('confetti');
+      const colors = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#6BCB77', '#A78BFA', '#F472B6'];
+      
+      for (let i = 0; i < 50; i++) {
+        setTimeout(() => {
+          const piece = document.createElement('div');
+          piece.className = 'confetti-piece';
+          piece.style.left = Math.random() * 100 + '%';
+          piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+          piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+          piece.style.animationDelay = Math.random() * 0.5 + 's';
+          
+          if (Math.random() > 0.5) {
+            piece.style.borderRadius = '50%';
+          }
+          
+          container.appendChild(piece);
+          
+          setTimeout(() => piece.remove(), 4000);
+        }, i * 30);
+      }
+    }
+
+    // 键盘支持
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('game-screen').classList.contains('hidden')) return;
+      
+      if (e.key >= '0' && e.key <= '9') {
+        inputNumber(e.key);
+      } else if (e.key === 'Backspace') {
+        deleteNumber();
+      } else if (e.key === 'Enter') {
+        submitAnswer();
+      }
+    });
+
+    // 初始化
+    init();
+  </script>
+</body>
+</html>

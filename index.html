@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#6C5CE7">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>作业小助手</title>
+  <style>
+    :root {
+      --primary: #6C5CE7;
+      --secondary: #00CEC9;
+      --accent: #FDCB6E;
+      --success: #00B894;
+      --background: #F8F9FE;
+      --text-primary: #2D3436;
+      --text-secondary: #636E72;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', 'PingFang SC', sans-serif;
+      background-color: var(--background);
+      min-height: 100vh;
+      padding-bottom: 100px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, #8B5CF6 100%);
+      color: white;
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(108, 92, 231, 0.3);
+    }
+
+    .header-content {
+      max-width: 672px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .header-text h1 {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .header-text p {
+      font-size: 14px;
+      opacity: 0.85;
+    }
+
+    /* Main Content */
+    .main {
+      max-width: 672px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      padding: 16px 12px;
+      border-radius: 16px;
+      text-align: center;
+      transition: transform 0.15s ease;
+    }
+
+    .stat-card:active {
+      transform: scale(0.97);
+    }
+
+    .stat-card.purple { background: rgba(108, 92, 231, 0.1); }
+    .stat-card.green { background: rgba(0, 184, 148, 0.1); }
+    .stat-card.yellow { background: rgba(253, 203, 110, 0.2); }
+
+    .stat-icon { font-size: 28px; margin-bottom: 4px; }
+    .stat-value { font-size: 28px; font-weight: 800; color: var(--text-primary); }
+    .stat-label { font-size: 12px; color: var(--text-secondary); }
+
+    /* Task List */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-card {
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      border: 2px solid rgba(108, 92, 231, 0.15);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    .task-card:hover {
+      border-color: rgba(108, 92, 231, 0.35);
+    }
+
+    .task-card.completed {
+      background: rgba(0, 184, 148, 0.08);
+      border-color: rgba(0, 184, 148, 0.25);
+    }
+
+    .task-card.deleting {
+      animation: slideLeft 0.3s ease-out forwards;
+    }
+
+    .task-card.timer-active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--secondary);
+      border-radius: 8px 0 0 8px;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes slideLeft {
+      to { transform: translateX(-100%); opacity: 0; }
+    }
+
+    .task-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .checkbox {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid rgba(99, 110, 114, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .checkbox:hover {
+      border-color: var(--primary);
+    }
+
+    .checkbox.checked {
+      background: var(--success);
+      border-color: var(--success);
+      transform: scale(1.1);
+    }
+
+    .checkbox svg {
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.2s ease;
+    }
+
+    .checkbox.checked svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .task-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.2s ease;
+    }
+
+    .task-card.completed .task-name {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .task-time {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .task-time.active {
+      color: var(--secondary);
+      font-weight: 700;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .timer-btn {
+      background: rgba(108, 92, 231, 0.1);
+      color: var(--primary);
+    }
+
+    .timer-btn.active {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .timer-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .delete-btn {
+      background: rgba(255, 107, 107, 0.1);
+      color: #FF6B6B;
+    }
+
+    .delete-btn.confirm {
+      background: #FF6B6B;
+      color: white;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .empty-icon { font-size: 80px; margin-bottom: 16px; }
+    .empty-title { font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
+    .empty-desc { color: var(--text-secondary); margin-bottom: 24px; }
+
+    .primary-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Floating Add Button */
+    .fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      font-size: 32px;
+      font-weight: 400;
+      border: none;
+      box-shadow: 0 6px 24px rgba(108, 92, 231, 0.4);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fab:hover {
+      transform: scale(1.05);
+      background: rgba(108, 92, 231, 0.9);
+    }
+
+    .fab:active {
+      transform: scale(0.95);
+    }
+
+    .fab.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Mode Toggle */
+    .mode-toggle {
+      display: flex;
+      background: #F3F4F6;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    /* Batch Input */
+    .batch-input {
+      resize: none;
+      min-height: 140px;
+      line-height: 1.6;
+    }
+
+    .batch-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      opacity: 0.8;
+    }
+
+    /* Batch Success Toast */
+    .toast {
+      position: fixed;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--success);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 20px rgba(0, 184, 148, 0.3);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 300;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Recite Task Styles */
+    .recite-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .recite-badge.waiting {
+      background: rgba(253, 203, 110, 0.3);
+      color: #D68910;
+    }
+
+    .recite-badge.recited {
+      background: rgba(108, 92, 231, 0.15);
+      color: var(--primary);
+    }
+
+    .recite-badge.checked {
+      background: rgba(0, 184, 148, 0.15);
+      color: var(--success);
+    }
+
+    .recite-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .recite-btn {
+      width: auto;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .recite-btn.child-btn {
+      background: rgba(108, 92, 231, 0.1);
+      color: var(--primary);
+    }
+
+    .recite-btn.parent-btn {
+      background: rgba(0, 184, 148, 0.1);
+      color: var(--success);
+    }
+
+    .task-card.recite-card {
+      border-color: rgba(253, 203, 110, 0.4);
+    }
+
+    .task-card.recite-card.recited {
+      border-color: rgba(108, 92, 231, 0.3);
+    }
+
+    .task-card.recite-card.checked {
+      border-color: rgba(0, 184, 148, 0.3);
+      background: rgba(0, 184, 148, 0.05);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: white;
+      width: 100%;
+      max-width: 672px;
+      border-radius: 24px 24px 0 0;
+      padding: 24px;
+      transform: translateY(100%);
+      transition: transform 0.3s ease;
+    }
+
+    .modal-overlay.visible .modal-content {
+      transform: translateY(0);
+    }
+
+    .modal-handle {
+      width: 48px;
+      height: 4px;
+      background: #D1D5DB;
+      border-radius: 2px;
+      margin: 0 auto 16px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid rgba(108, 92, 231, 0.2);
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: inherit;
+      transition: border-color 0.2s ease;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+    }
+
+    .range-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .range-slider {
+      flex: 1;
+      height: 8px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(108, 92, 231, 0.2);
+      border-radius: 4px;
+      outline: none;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      background: var(--primary);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(108, 92, 231, 0.3);
+    }
+
+    .range-value {
+      width: 80px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: none;
+    }
+
+    .modal-btn:active {
+      transform: scale(0.97);
+    }
+
+    .modal-btn.cancel {
+      background: #F3F4F6;
+      color: var(--text-secondary);
+    }
+
+    .modal-btn.submit {
+      background: var(--primary);
+      color: white;
+    }
+
+    .modal-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Celebration Overlay */
+    .celebration {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .celebration.visible {
+      opacity: 1;
+    }
+
+    .celebration-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    .celebration-card {
+      background: white;
+      padding: 32px 48px;
+      border-radius: 24px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      transform: scale(0.8);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      z-index: 1;
+    }
+
+    .celebration.visible .celebration-card {
+      transform: scale(1);
+    }
+
+    .celebration-emoji {
+      font-size: 56px;
+      margin-bottom: 8px;
+    }
+
+    .celebration-text {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .celebration-star {
+      position: absolute;
+      font-size: 28px;
+      animation: starFly 1.2s ease-out forwards;
+      opacity: 0;
+    }
+
+    @keyframes starFly {
+      0% {
+        transform: translate(0, 0) scale(0) rotate(0deg);
+        opacity: 0;
+      }
+      20% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(0.5) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Responsive */
+    @media (min-width: 768px) {
+      .header { padding: 24px; }
+      .main { padding: 24px; }
+      .fab { width: 64px; height: 64px; font-size: 36px; right: calc(50% - 336px + 24px); }
+      .stat-value { font-size: 32px; }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <div class="header-icon">📖</div>
+      <div class="header-text">
+        <h1>作业小助手</h1>
+        <p id="date"></p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card purple">
+        <div class="stat-icon">📚</div>
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">作业总数</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value" id="stat-completed">0</div>
+        <div class="stat-label">已完成</div>
+      </div>
+      <div class="stat-card yellow">
+        <div class="stat-icon">⏱️</div>
+        <div class="stat-value" id="stat-time">0'</div>
+        <div class="stat-label">总用时</div>
+      </div>
+    </div>
+
+    <!-- Task List -->
+    <div class="task-list" id="task-list"></div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon">📚</div>
+      <h3 class="empty-title">还没有作业哦</h3>
+      <p class="empty-desc">点击下方按钮添加今天的作业吧！</p>
+      <button class="primary-btn" onclick="openModal()">添加第一个作业</button>
+    </div>
+  </main>
+
+  <!-- FAB -->
+  <button class="fab" id="fab" onclick="openModal()">+</button>
+
+  <!-- Add Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-content">
+      <div class="modal-handle"></div>
+      <h2 class="modal-title">添加新作业</h2>
+      
+      <!-- 模式切换 -->
+      <div class="mode-toggle">
+        <button type="button" class="mode-btn active" id="mode-single" onclick="setAddMode('single')">单条添加</button>
+        <button type="button" class="mode-btn" id="mode-batch" onclick="setAddMode('batch')">批量粘贴</button>
+        <button type="button" class="mode-btn" id="mode-recite" onclick="setAddMode('recite')">背诵作业</button>
+      </div>
+      
+      <form id="task-form" onsubmit="handleSubmit(event)">
+        <!-- 单条模式 -->
+        <div id="single-mode">
+          <div class="form-group">
+            <label class="form-label">作业名称</label>
+            <input type="text" class="form-input" id="task-name" placeholder="例如：数学练习册" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label class="form-label">预设用时（分钟）</label>
+            <div class="range-group">
+              <input type="range" class="range-slider" id="task-time" min="5" max="120" step="5" value="30">
+              <span class="range-value" id="time-display">30分钟</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 批量模式 -->
+        <div id="batch-mode" style="display: none;">
+          <div class="form-group">
+            <label class="form-label">批量粘贴作业（每行一个）</label>
+            <textarea class="form-input batch-input" id="batch-tasks" placeholder="数学练习册
+语文作业
+英语单词
+背诵古诗" rows="6"></textarea>
+            <div class="batch-hint">支持：每行一个 | 逗号分隔 | 分号分隔</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">统一预设用时（分钟）</label>
+            <div class="range-group">
+              <input type="range" class="range-slider" id="batch-time" min="5" max="120" step="5" value="30">
+              <span class="range-value" id="batch-time-display">30分钟</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 背诵模式 -->
+        <div id="recite-mode" style="display: none;">
+          <div class="form-group">
+            <label class="form-label">背诵内容</label>
+            <input type="text" class="form-input" id="recite-name" placeholder="例如：背诵《春》全文" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label class="form-label">提示信息（可选）</label>
+            <input type="text" class="form-input" id="recite-hint" placeholder="例如：第3-4段" autocomplete="off">
+          </div>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="modal-btn cancel" onclick="closeModal()">取消</button>
+          <button type="submit" class="modal-btn submit" id="submit-btn">添加</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Celebration -->
+  <div class="celebration" id="celebration">
+    <div class="celebration-bg"></div>
+    <div class="celebration-card">
+      <div class="celebration-emoji" id="celebration-emoji">🌟</div>
+      <div class="celebration-text" id="celebration-text">太棒了！</div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 数据
+    const STORAGE_KEY = 'homework-helper-tasks';
+    const ENCOURAGEMENTS = [
+      { text: '太棒了！', emoji: '🌟' },
+      { text: '继续保持！', emoji: '💪' },
+      { text: '你真厉害！', emoji: '⭐' },
+      { text: '完成得很棒！', emoji: '✨' },
+      { text: '做得好！', emoji: '👏' },
+      { text: '真优秀！', emoji: '🏆' },
+      { text: '加油哦！', emoji: '🎉' },
+      { text: '完美！', emoji: '💯' }
+    ];
+
+    let tasks = [];
+    let activeTimer = null;
+    let timerSeconds = 0;
+    let timerInterval = null;
+    let addMode = 'single';
+
+    // 背诵状态
+    const RECITE_STATES = {
+      WAITING: 'waiting',     // 待背诵
+      RECITED: 'recited',     // 已背诵（孩子）
+      CHECKED: 'checked'      // 已检查（家长）
+    };
+
+    // 初始化
+    function init() {
+      loadTasks();
+      renderTasks();
+      updateStats();
+      setDate();
+      setupEventListeners();
+    }
+
+    function loadTasks() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          tasks = JSON.parse(saved);
+        } catch {
+          tasks = [];
+        }
+      }
+    }
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function setDate() {
+      const today = new Date();
+      const options = { month: 'long', day: 'numeric', weekday: 'long' };
+      document.getElementById('date').textContent = today.toLocaleDateString('zh-CN', options);
+    }
+
+    // 模式切换
+    function setAddMode(mode) {
+      addMode = mode;
+      const singleBtn = document.getElementById('mode-single');
+      const batchBtn = document.getElementById('mode-batch');
+      const reciteBtn = document.getElementById('mode-recite');
+      const singleMode = document.getElementById('single-mode');
+      const batchMode = document.getElementById('batch-mode');
+      const reciteMode = document.getElementById('recite-mode');
+      const submitBtn = document.getElementById('submit-btn');
+
+      // 重置所有按钮状态
+      [singleBtn, batchBtn, reciteBtn].forEach(btn => btn.classList.remove('active'));
+      [singleMode, batchMode, reciteMode].forEach(el => el.style.display = 'none');
+
+      if (mode === 'single') {
+        singleBtn.classList.add('active');
+        singleMode.style.display = 'block';
+        submitBtn.disabled = !document.getElementById('task-name').value.trim();
+        submitBtn.textContent = '添加';
+      } else if (mode === 'batch') {
+        batchBtn.classList.add('active');
+        batchMode.style.display = 'block';
+        submitBtn.disabled = !document.getElementById('batch-tasks').value.trim();
+        submitBtn.textContent = '批量添加';
+      } else if (mode === 'recite') {
+        reciteBtn.classList.add('active');
+        reciteMode.style.display = 'block';
+        submitBtn.disabled = !document.getElementById('recite-name').value.trim();
+        submitBtn.textContent = '添加背诵';
+      }
+    }
+
+    // Toast提示
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // 解析批量作业文本
+    function parseBatchTasks(text) {
+      // 支持多种分隔方式：换行、逗号、分号
+      let tasks = text
+        .replace(/，/g, ',')  // 中文逗号转英文
+        .replace(/；/g, ';')  // 中文分号转英文
+        .split(/[,\n;]/)      // 按逗号、换行、分号分割
+        .map(t => t.trim())   // 去除首尾空格
+        .filter(t => t.length > 0); // 过滤空项
+      return [...new Set(tasks)]; // 去重
+    }
+
+    function setupEventListeners() {
+      // 时间滑块
+      document.getElementById('task-time').addEventListener('input', (e) => {
+        document.getElementById('time-display').textContent = e.target.value + '分钟';
+      });
+
+      // 批量时间滑块
+      document.getElementById('batch-time').addEventListener('input', (e) => {
+        document.getElementById('batch-time-display').textContent = e.target.value + '分钟';
+      });
+
+      // 点击遮罩关闭
+      document.getElementById('modal').addEventListener('click', (e) => {
+        if (e.target.classList.contains('modal-overlay')) {
+          closeModal();
+        }
+      });
+
+      // 输入验证
+      document.getElementById('task-name').addEventListener('input', (e) => {
+        document.getElementById('submit-btn').disabled = !e.target.value.trim();
+      });
+
+      // 批量输入验证
+      document.getElementById('batch-tasks').addEventListener('input', (e) => {
+        const hasContent = e.target.value.trim().length > 0;
+        document.getElementById('submit-btn').disabled = !hasContent;
+      });
+
+      // 背诵输入验证
+      document.getElementById('recite-name').addEventListener('input', (e) => {
+        if (addMode === 'recite') {
+          document.getElementById('submit-btn').disabled = !e.target.value.trim();
+        }
+      });
+    }
+
+    // 渲染
+    function renderTasks() {
+      const list = document.getElementById('task-list');
+      const empty = document.getElementById('empty-state');
+      const fab = document.getElementById('fab');
+
+      if (tasks.length === 0) {
+        list.innerHTML = '';
+        empty.style.display = 'block';
+        fab.classList.add('hidden');
+        return;
+      }
+
+      empty.style.display = 'none';
+      fab.classList.remove('hidden');
+
+      // 按创建时间排序
+      const sorted = [...tasks].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      
+      list.innerHTML = sorted.map(task => {
+        // 背诵作业特殊处理
+        if (task.isRecite) {
+          return renderReciteTask(task);
+        }
+        
+        // 普通作业
+        const isTimerActive = activeTimer === task.id;
+        const timeDisplay = isTimerActive 
+          ? formatTime(timerSeconds)
+          : `${task.actualMinutes > 0 ? task.actualMinutes : task.estimatedMinutes}分钟`;
+        const timeClass = isTimerActive ? 'active' : '';
+        const extraInfo = !task.completed && task.actualMinutes > 0 ? `（用时${task.actualMinutes}分钟）` : '';
+
+        return `
+          <div class="task-card ${task.completed ? 'completed' : ''} ${isTimerActive ? 'timer-active' : ''}" 
+               data-id="${task.id}">
+            <div class="task-content">
+              <div class="checkbox ${task.completed ? 'checked' : ''}" onclick="toggleComplete('${task.id}', this)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <div class="task-info">
+                <div class="task-name">${escapeHtml(task.name)}</div>
+                <div class="task-time ${timeClass}">⏱️ ${timeDisplay}${extraInfo}</div>
+              </div>
+              <div class="task-actions">
+                ${!task.completed ? `
+                  <button class="action-btn timer-btn ${isTimerActive ? 'active' : ''}"
+                          onclick="toggleTimer('${task.id}')">
+                    ${isTimerActive ? '⏹' : '⏱'}
+                  </button>
+                ` : ''}
+                <button class="action-btn delete-btn" data-confirm="false" onclick="deleteTask('${task.id}', this)">
+                  🗑
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 渲染背诵作业
+    function renderReciteTask(task) {
+      const state = task.reciteState || RECITE_STATES.WAITING;
+      const isCompleted = state === RECITE_STATES.CHECKED;
+      
+      let badgeHtml = '';
+      let stateText = '';
+      let childBtnHtml = '';
+      let parentBtnHtml = '';
+      
+      if (state === RECITE_STATES.WAITING) {
+        badgeHtml = '<span class="recite-badge waiting">📖 待背诵</span>';
+        childBtnHtml = `<button class="action-btn recite-btn child-btn" onclick="childRecited('${task.id}', this)">我会背了！</button>`;
+      } else if (state === RECITE_STATES.RECITED) {
+        badgeHtml = '<span class="recite-badge recited">🎤 已背诵</span>';
+        parentBtnHtml = `<button class="action-btn recite-btn parent-btn" onclick="parentCheck('${task.id}', this)">检查通过 ✓</button>`;
+      } else if (state === RECITE_STATES.CHECKED) {
+        badgeHtml = '<span class="recite-badge checked">✅ 检查通过</span>';
+      }
+
+      return `
+        <div class="task-card recite-card ${state === RECITE_STATES.RECITED ? 'recited' : ''} ${state === RECITE_STATES.CHECKED ? 'checked' : ''} ${isCompleted ? 'completed' : ''}"
+             data-id="${task.id}">
+          <div class="task-content">
+            <div class="checkbox ${isCompleted ? 'checked' : ''}" onclick="toggleReciteComplete('${task.id}', this)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div class="task-info">
+              ${badgeHtml}
+              <div class="task-name">${escapeHtml(task.name)}</div>
+              ${task.hint ? `<div class="recite-hint">💡 ${escapeHtml(task.hint)}</div>` : ''}
+            </div>
+            <div class="task-actions">
+              ${childBtnHtml}
+              ${parentBtnHtml}
+              <button class="action-btn delete-btn" data-confirm="false" onclick="deleteTask('${task.id}', this)">
+                🗑
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateStats() {
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.completed).length;
+      const totalMinutes = tasks.reduce((sum, t) => sum + (t.actualMinutes || 0), 0);
+      
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-completed').textContent = completed;
+      document.getElementById('stat-time').textContent = totalMinutes + "'";
+    }
+
+    // 格式化时间
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // HTML转义
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // 添加任务
+    function openModal() {
+      document.getElementById('modal').classList.add('visible');
+      document.getElementById('task-name').focus();
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('visible');
+      document.getElementById('task-name').value = '';
+      document.getElementById('task-time').value = 30;
+      document.getElementById('time-display').textContent = '30分钟';
+      document.getElementById('batch-tasks').value = '';
+      document.getElementById('batch-time').value = 30;
+      document.getElementById('batch-time-display').textContent = '30分钟';
+      document.getElementById('recite-name').value = '';
+      document.getElementById('recite-hint').value = '';
+      document.getElementById('submit-btn').disabled = true;
+      document.getElementById('submit-btn').textContent = '添加';
+      // 重置为单条模式
+      addMode = 'single';
+      document.getElementById('mode-single').classList.add('active');
+      document.getElementById('mode-batch').classList.remove('active');
+      document.getElementById('mode-recite').classList.remove('active');
+      document.getElementById('single-mode').style.display = 'block';
+      document.getElementById('batch-mode').style.display = 'none';
+      document.getElementById('recite-mode').style.display = 'none';
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      
+      if (addMode === 'single') {
+        const name = document.getElementById('task-name').value.trim();
+        if (!name) return;
+
+        const time = parseInt(document.getElementById('task-time').value);
+        
+        const newTask = {
+          id: Date.now().toString(36) + Math.random().toString(36).substr(2),
+          name,
+          estimatedMinutes: time,
+          actualMinutes: 0,
+          completed: false,
+          completedAt: null,
+          createdAt: new Date().toISOString()
+        };
+
+        tasks.push(newTask);
+        saveTasks();
+        renderTasks();
+        updateStats();
+        closeModal();
+      } else if (addMode === 'batch') {
+        // 批量添加模式
+        const batchText = document.getElementById('batch-tasks').value.trim();
+        if (!batchText) return;
+
+        const time = parseInt(document.getElementById('batch-time').value);
+        const taskNames = parseBatchTasks(batchText);
+        
+        if (taskNames.length === 0) return;
+
+        const newTasks = taskNames.map(name => ({
+          id: Date.now().toString(36) + Math.random().toString(36).substr(2) + Math.random().toString(36).substr(2),
+          name,
+          estimatedMinutes: time,
+          actualMinutes: 0,
+          completed: false,
+          completedAt: null,
+          createdAt: new Date().toISOString()
+        }));
+
+        tasks.push(...newTasks);
+        saveTasks();
+        renderTasks();
+        updateStats();
+        closeModal();
+        
+        // 显示成功提示
+        showToast(`成功添加 ${newTasks.length} 个作业！`);
+      } else if (addMode === 'recite') {
+        // 背诵作业模式
+        const name = document.getElementById('recite-name').value.trim();
+        const hint = document.getElementById('recite-hint').value.trim();
+        
+        if (!name) return;
+
+        const newTask = {
+          id: Date.now().toString(36) + Math.random().toString(36).substr(2),
+          name,
+          hint: hint || null,
+          isRecite: true,
+          reciteState: RECITE_STATES.WAITING,
+          completed: false,
+          completedAt: null,
+          createdAt: new Date().toISOString()
+        };
+
+        tasks.push(newTask);
+        saveTasks();
+        renderTasks();
+        updateStats();
+        closeModal();
+        showToast('背诵作业已添加！');
+      }
+    }
+
+    // 完成任务
+    function toggleComplete(id, checkboxEl) {
+      const task = tasks.find(t => t.id === id);
+      if (!task || task.completed) {
+        task.completed = false;
+        task.completedAt = null;
+        renderTasks();
+        updateStats();
+        return;
+      }
+
+      // 停止计时
+      if (activeTimer === id) {
+        task.actualMinutes = Math.ceil(timerSeconds / 60) || Math.floor(timerSeconds / 60);
+        stopTimer();
+      }
+
+      task.completed = true;
+      task.completedAt = new Date().toISOString();
+      
+      // 创建星星动画
+      createStars(checkboxEl);
+      
+      // 显示庆祝
+      showCelebration();
+      
+      saveTasks();
+      renderTasks();
+      updateStats();
+    }
+
+    function createStars(element) {
+      const rect = element.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const emojis = ['⭐', '🌟', '✨', '💫'];
+
+      for (let i = 0; i < 5; i++) {
+        const star = document.createElement('div');
+        star.className = 'celebration-star';
+        star.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        star.style.left = centerX + 'px';
+        star.style.top = centerY + 'px';
+        
+        const angle = Math.random() * 360 * (Math.PI / 180);
+        const distance = 60 + Math.random() * 60;
+        star.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
+        star.style.setProperty('--ty', Math.sin(angle) * distance - 40 + 'px');
+        
+        document.body.appendChild(star);
+        setTimeout(() => star.remove(), 1200);
+      }
+    }
+
+    function showCelebration() {
+      const enc = ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
+      document.getElementById('celebration-emoji').textContent = enc.emoji;
+      document.getElementById('celebration-text').textContent = enc.text;
+      
+      const celebration = document.getElementById('celebration');
+      celebration.classList.add('visible');
+      
+      setTimeout(() => {
+        celebration.classList.remove('visible');
+      }, 1800);
+    }
+
+    // 计时器
+    function toggleTimer(id) {
+      if (activeTimer === id) {
+        // 停止计时
+        const task = tasks.find(t => t.id === id);
+        if (task) {
+          task.actualMinutes = Math.ceil(timerSeconds / 60) || Math.floor(timerSeconds / 60);
+          saveTasks();
+        }
+        stopTimer();
+        renderTasks();
+        updateStats();
+      } else {
+        // 停止之前的计时
+        if (activeTimer) {
+          const prevTask = tasks.find(t => t.id === activeTimer);
+          if (prevTask) {
+            prevTask.actualMinutes = Math.ceil(timerSeconds / 60) || Math.floor(timerSeconds / 60);
+            saveTasks();
+          }
+        }
+        
+        // 开始新计时
+        activeTimer = id;
+        timerSeconds = 0;
+        timerInterval = setInterval(() => {
+          timerSeconds++;
+          updateTimerDisplay();
+        }, 1000);
+        renderTasks();
+      }
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      activeTimer = null;
+      timerSeconds = 0;
+    }
+
+    function updateTimerDisplay() {
+      const taskEl = document.querySelector(`[data-id="${activeTimer}"] .task-time`);
+      if (taskEl) {
+        taskEl.textContent = '⏱️ ' + formatTime(timerSeconds);
+      }
+    }
+
+    // 删除任务
+    function deleteTask(id, btnEl) {
+      if (btnEl.dataset.confirm === 'true') {
+        // 确认删除
+        const card = btnEl.closest('.task-card');
+        card.classList.add('deleting');
+        
+        if (activeTimer === id) {
+          stopTimer();
+        }
+        
+        setTimeout(() => {
+          tasks = tasks.filter(t => t.id !== id);
+          saveTasks();
+          renderTasks();
+          updateStats();
+        }, 300);
+      } else {
+        // 显示确认
+        btnEl.dataset.confirm = 'true';
+        btnEl.classList.add('confirm');
+        btnEl.textContent = '?';
+        
+        setTimeout(() => {
+          btnEl.dataset.confirm = 'false';
+          btnEl.classList.remove('confirm');
+          btnEl.textContent = '🗑';
+        }, 2000);
+      }
+    }
+
+    // 背诵作业 - 孩子标记"会背了"
+    function childRecited(id, btnEl) {
+      const task = tasks.find(t => t.id === id);
+      if (!task || task.reciteState !== RECITE_STATES.WAITING) return;
+
+      task.reciteState = RECITE_STATES.RECITED;
+      saveTasks();
+      renderTasks();
+      showToast('太棒了！等爸爸妈妈来检查吧！');
+    }
+
+    // 背诵作业 - 家长检查通过
+    function parentCheck(id, btnEl) {
+      const task = tasks.find(t => t.id === id);
+      if (!task || task.reciteState !== RECITE_STATES.RECITED) return;
+
+      task.reciteState = RECITE_STATES.CHECKED;
+      task.completed = true;
+      task.completedAt = new Date().toISOString();
+      
+      saveTasks();
+      renderTasks();
+      updateStats();
+      
+      // 创建星星动画
+      const checkbox = document.querySelector(`[data-id="${id}"] .checkbox`);
+      createStars(checkbox);
+      
+      // 显示庆祝
+      showCelebration();
+    }
+
+    // 背诵作业 - 点击复选框
+    function toggleReciteComplete(id, checkboxEl) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+
+      // 只能完成已检查的
+      if (task.reciteState === RECITE_STATES.CHECKED) {
+        // 取消完成
+        task.completed = false;
+        task.completedAt = null;
+        saveTasks();
+        renderTasks();
+        updateStats();
+      }
+    }
+
+    // 启动
+    init();
+  </script>
+</body>
+</html>
